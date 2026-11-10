@@ -345,3 +345,19 @@ def test_ctrl_c_copies_the_selection(monkeypatch):
         assert copied == ["th", "th"]
 
     run_app(test)
+
+
+def test_command_line_tab_separates_name_and_args():
+    # Any whitespace (e.g. a tab) separates the command name from its args.
+    # Exercise the real CommandLine properties without needing a running app.
+    from types import SimpleNamespace
+
+    line = SimpleNamespace(value="migrate\t--plan")
+    assert CommandLine.command_name.fget(line) == "migrate"
+    assert CommandLine.args.fget(line) == ["--plan"]
+
+    # The usual space separation keeps working, as do edge cases.
+    assert CommandLine.command_name.fget(SimpleNamespace(value="migrate --plan")) == "migrate"
+    assert CommandLine.args.fget(SimpleNamespace(value="migrate --plan")) == ["--plan"]
+    assert CommandLine.command_name.fget(SimpleNamespace(value="  ")) == ""
+    assert CommandLine.args.fget(SimpleNamespace(value="  ")) == []

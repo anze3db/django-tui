@@ -234,11 +234,12 @@ class CommandLine(Input):
 
     @property
     def command_name(self) -> str:
-        return self.value.lstrip().partition(" ")[0]
+        return self.value.split(maxsplit=1)[0] if self.value.split() else ""
 
     @property
     def args(self) -> list[str]:
-        return split_values(self.value.lstrip().partition(" ")[2])
+        parts = self.value.split(maxsplit=1)
+        return split_values(parts[1]) if len(parts) > 1 else []
 
 
 class CommandsScreen(Screen):
